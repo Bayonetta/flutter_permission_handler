@@ -12,14 +12,12 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-
-import common from '@ohos.app.ability.common';
+import { common } from '@kit.AbilityKit';
 import PermissionConstants from './PermissionConstants';
 import abilityAccessCtrl, { Permissions } from '@ohos.abilityAccessCtrl';
 import bundleManager from '@ohos.bundle.bundleManager';
 import PermissionUtils from './PermissionUtils';
 import Log from '@ohos/flutter_ohos/src/main/ets/util/Log';
-import UIAbility from '@ohos.app.ability.UIAbility';
 import ArrayList from '@ohos.util.ArrayList';
 import { ErrorCallback } from './ErrorCallback';
 import { Callback } from '@ohos.base';
@@ -31,7 +29,7 @@ export class PermissionManager {
 
   private ongoing: boolean = false;
 
-  private ability: UIAbility | null = null;
+  private context: common.UIAbilityContext | null = null;
 
   private successCallback: RequestPermissionsSuccessCallback | null = null;
 
@@ -112,14 +110,14 @@ export class PermissionManager {
     });
   }
 
-  requestPermissions(permissions: ArrayList<number>, ability: UIAbility,
+  requestPermissions(permissions: ArrayList<number>, context: common.UIAbilityContext,
     successCallback: RequestPermissionsSuccessCallback, errorCallback: ErrorCallback ): void {
     if (this.ongoing) {
       errorCallback.onError( "PermissionHandler.PermissionManager",
         "A request for permissions is already running, please wait for it to finish before doing another request (note that you can request multiple permissions at the same time).");
       return;
     }
-    if (ability == null) {
+    if (context == null) {
       Log.d(PermissionConstants.LOG_TAG, "Unable to detect current Activity.");
       errorCallback.onError(
         "PermissionHandler.PermissionManager",
@@ -127,12 +125,12 @@ export class PermissionManager {
       return;
     }
     this.successCallback = successCallback;
-    this.ability = ability;
+    this.context = context;
     this.requestResults = new Map();
     this.getPermissionToRequest(permissions, (permissionsToRequest: ESObject) => {
       if (permissionsToRequest?.length > 0) {
         try {
-          this.atManager.requestPermissionsFromUser(ability.context, permissionsToRequest.convertToArray(), (error, result) => {
+          this.atManager.requestPermissionsFromUser(context, permissionsToRequest.convertToArray(), (error, result) => {
             this.ongoing = false;
             let grant: Array<number> = result.authResults;
             let permissionNames: Array<string> = result.permissions;

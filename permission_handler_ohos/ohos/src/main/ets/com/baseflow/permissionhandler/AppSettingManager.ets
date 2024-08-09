@@ -12,8 +12,7 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-
-import UIAbility from '@ohos.app.ability.UIAbility';
+import { common } from '@kit.AbilityKit';
 import bundleManager from '@ohos.bundle.bundleManager';
 import Log from '@ohos/flutter_ohos/src/main/ets/util/Log';
 import { ErrorCallback } from './ErrorCallback';
@@ -21,8 +20,8 @@ import PermissionConstants from './PermissionConstants';
 import Want from '@ohos.app.ability.Want';
 
 export class AppSettingManager {
-  openAppSettings(ability: UIAbility | null, successCallback: OpenAppSettingsSuccessCallback, errorCallback: ErrorCallback): void {
-    if(ability == null) {
+  openAppSettings(context: common.UIAbilityContext | null, successCallback: OpenAppSettingsSuccessCallback, errorCallback: ErrorCallback): void {
+    if(context == null) {
       Log.d(PermissionConstants.LOG_TAG, "Context cannot be null.");
       errorCallback?.onError("PermissionHandler.AppSettingsManager", "Android context cannot be null.");
       return;
@@ -41,7 +40,7 @@ export class AppSettingManager {
         }
       };
       try {
-        ability.context.startAbility(want).then(() => {
+        context.startAbility(want).then(() => {
           successCallback.onSuccess(true);
         });
       } catch (error) {

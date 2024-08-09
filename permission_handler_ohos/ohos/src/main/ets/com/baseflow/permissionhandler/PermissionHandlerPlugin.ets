@@ -12,9 +12,7 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-
-import common from '@ohos.app.ability.common';
-import UIAbility from '@ohos.app.ability.UIAbility';
+import { common } from '@kit.AbilityKit';
 import AbilityAware from '@ohos/flutter_ohos/src/main/ets/embedding/engine/plugins/ability/AbilityAware';
 import { AbilityPluginBinding } from '@ohos/flutter_ohos/src/main/ets/embedding/engine/plugins/ability/AbilityPluginBinding';
 import { FlutterPlugin, FlutterPluginBinding } from '@ohos/flutter_ohos/src/main/ets/embedding/engine/plugins/FlutterPlugin';
@@ -49,7 +47,7 @@ export default class PermissionHandlerPlugin implements FlutterPlugin, AbilityAw
 
   onAttachedToAbility(binding: AbilityPluginBinding): void {
     this.pluginBinding = binding;
-    this.startListeningToAbility(this.pluginBinding.getAbility());
+    this.startListeningToAbility(this.pluginBinding.getAbilityContext());
   }
 
   onDetachedFromAbility(): void {
@@ -82,15 +80,15 @@ export default class PermissionHandlerPlugin implements FlutterPlugin, AbilityAw
     this.methodCallHandler = null;
   }
 
-  private startListeningToAbility(ability: UIAbility): void {
+  private startListeningToAbility(context: common.UIAbilityContext): void {
     if (this.methodCallHandler != null) {
-      this.methodCallHandler.setAbility(ability);
+      this.methodCallHandler.setAbilityContext(context);
     }
   }
 
   private stopListeningToAbility(): void {
     if (this.methodCallHandler != null) {
-      this.methodCallHandler.setAbility(null);
+      this.methodCallHandler.setAbilityContext(null);
     }
   }
 }
