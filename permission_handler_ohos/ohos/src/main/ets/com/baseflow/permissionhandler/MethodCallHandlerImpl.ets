@@ -19,7 +19,6 @@ import MethodCall from '@ohos/flutter_ohos/src/main/ets/plugin/common/MethodCall
 import { AppSettingManager } from './AppSettingManager';
 import { PermissionManager } from './PermissionManager';
 import { ServiceManager } from './ServiceManager';
-import UIAbility from '@ohos.app.ability.UIAbility';
 import ArrayList from '@ohos.util.ArrayList';
 
 export class MethodCallHandlerImpl implements MethodCallHandler {
@@ -27,7 +26,7 @@ export class MethodCallHandlerImpl implements MethodCallHandler {
   private permissionManager: PermissionManager;
   private appSettingManager: AppSettingManager;
   private serviceManager: ServiceManager;
-  private ability: UIAbility | null = null;
+  private context: common.UIAbilityContext | null = null;
 
   public constructor(applicationContext: common.Context, appSettingManager: AppSettingManager,
     permissionManager: PermissionManager, serviceManager: ServiceManager) {
@@ -37,8 +36,8 @@ export class MethodCallHandlerImpl implements MethodCallHandler {
     this.serviceManager = serviceManager;
   }
 
-  public setAbility(ability: UIAbility | null): void {
-    this.ability = ability;
+  public setAbilityContext(context: common.UIAbilityContext | null): void {
+    this.context = context;
   }
 
   onMethodCall(call: MethodCall, result: MethodResult): void {
@@ -65,7 +64,7 @@ export class MethodCallHandlerImpl implements MethodCallHandler {
       break;
       case 'requestPermissions':
         let permissions: ArrayList<number> = call.args;
-        this.permissionManager.requestPermissions(permissions, this.ability as UIAbility, {
+        this.permissionManager.requestPermissions(permissions, this.context, {
           onSuccess : (results:  Map<number, number>) => {
             result.success(results);
           }
@@ -88,7 +87,7 @@ export class MethodCallHandlerImpl implements MethodCallHandler {
         } as ESObject);
       break;
       case 'openAppSettings':
-        this.appSettingManager.openAppSettings(this.ability, {
+        this.appSettingManager.openAppSettings(this.context, {
           onSuccess: (isSuccess: boolean) => {
             result.success(isSuccess)
           }
